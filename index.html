@@ -441,6 +441,26 @@
     </div>
   </dialog>
 
+  <!-- Dialog 4: 貼紙籃圖片放大預覽 -->
+  <dialog id="cartPreviewDialog" closedby="any" aria-labelledby="cartPreviewTitle">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <h1 id="cartPreviewTitle">貼紙放大預覽</h1>
+        <button type="button" class="icon-close-btn" data-close-dialog aria-label="關閉">✕</button>
+      </div>
+      <div class="dialog-body cart-preview-body">
+        <div class="cart-preview-stage">
+          <img id="cartPreviewImg" alt="貼紙放大預覽">
+        </div>
+        <div class="cart-preview-meta" id="cartPreviewMeta"></div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-surface" id="cartPreviewDownloadBtn">⬇ 下載這張 600 DPI PNG</button>
+        <button type="button" class="btn btn-primary" data-close-dialog autofocus>關閉</button>
+      </div>
+    </div>
+  </dialog>
+
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <script src="templates/catalog-data.js"></script>

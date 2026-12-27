@@ -202,6 +202,12 @@ const el = {
   shopNameInput: document.getElementById('shopNameInput'),
   settingsStatusText: document.getElementById('settingsStatusText'),
 
+  cartPreviewDialog: document.getElementById('cartPreviewDialog'),
+  cartPreviewTitle: document.getElementById('cartPreviewTitle'),
+  cartPreviewImg: document.getElementById('cartPreviewImg'),
+  cartPreviewMeta: document.getElementById('cartPreviewMeta'),
+  cartPreviewDownloadBtn: document.getElementById('cartPreviewDownloadBtn'),
+
   toastContainer: document.getElementById('toastContainer'),
 };
 
@@ -1058,6 +1064,21 @@ function makeStickerFilename(item, index) {
   return `${num}_${filmTag}_${safeName}${invTag}_${item.widthInch.toFixed(2)}in_x${item.qty}.png`;
 }
 
+function openCartPreview(item, idx) {
+  el.cartPreviewTitle.textContent = `${item.series} · ${item.nameZh}${item.maskInverted ? '（形狀倒轉 180°）' : ''}`;
+  el.cartPreviewImg.src = item.thumbDataUrl;
+  el.cartPreviewImg.alt = item.nameZh;
+  el.cartPreviewMeta.innerHTML = `
+    <span class="film-tag ${item.film}">${item.film === 'laser' ? '✨ 雷射玻璃膜' : '普通款'}</span>
+    <span class="mono">${item.widthInch.toFixed(2)}" × ${item.heightInch.toFixed(2)}" (${item.pxW}×${item.pxH} px @ 600 DPI)</span>
+    <span>數量：<strong>×${item.qty} 張</strong></span>
+  `;
+  el.cartPreviewDownloadBtn.onclick = () => {
+    triggerDownload(item.blob, makeStickerFilename(item, idx));
+  };
+  el.cartPreviewDialog.showModal();
+}
+
 function renderCart() {
   const totalItems = state.cart.length;
   const totalQty = state.cart.reduce((s, i) => s + i.qty, 0);
@@ -1083,7 +1104,9 @@ function renderCart() {
     const card = document.createElement('div');
     card.className = 'cart-item';
     card.innerHTML = `
-      <div class="cart-thumb"><img src="${item.thumbDataUrl}" alt="${escapeHtml(item.nameZh)}"></div>
+      <button type="button" class="cart-thumb" data-zoom="${idx}" title="點擊放大預覽" aria-label="放大預覽 ${escapeHtml(item.nameZh)}">
+        <img src="${item.thumbDataUrl}" alt="${escapeHtml(item.nameZh)}">
+      </button>
       <div class="cart-info">
         <div class="cart-item-title">${escapeHtml(item.series)} · ${escapeHtml(item.nameZh)}${item.maskInverted ? '（形狀倒轉）' : ''}</div>
         <div class="cart-item-meta">
@@ -1100,6 +1123,9 @@ function renderCart() {
       </div>
     `;
 
+    card.querySelector(`[data-zoom="${idx}"]`).addEventListener('click', () => {
+      openCartPreview(item, idx);
+    });
     card.querySelector(`[data-dl="${idx}"]`).addEventListener('click', () => {
       triggerDownload(item.blob, makeStickerFilename(item, idx));
     });
