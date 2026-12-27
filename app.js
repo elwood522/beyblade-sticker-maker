@@ -266,22 +266,67 @@ function setupModernDialogsAndForms() {
 }
 
 // ============================================================================
-// IndexedDB Storage for Custom User/Shop Templates
+// IndexedDB Storage for Custom Templates & Persistent Sticker Cart (Survives F5!)
 // ============================================================================
 const DB_NAME = 'BeybladeStickerTemplatesDB';
 const DB_STORE = 'custom_templates';
+const CART_STORE = 'cart_items';
 
 function openTemplateDB() {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
+    const req = indexedDB.open(DB_NAME, 2);
     req.onupgradeneeded = () => {
       if (!req.result.objectStoreNames.contains(DB_STORE)) {
         req.result.createObjectStore(DB_STORE, { keyPath: 'id' });
+      }
+      if (!req.result.objectStoreNames.contains(CART_STORE)) {
+        req.result.createObjectStore(CART_STORE, { keyPath: 'id' });
       }
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
+}
+
+async function loadCartFromDB() {
+  try {
+    const db = await openTemplateDB();
+    const rows = await new Promise((resolve, reject) => {
+      const tx = db.transaction(CART_STORE, 'readonly');
+      const req = tx.objectStore(CART_STORE).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+    rows.sort((a, b) => (a.orderIdx || 0) - (b.orderIdx || 0));
+    return rows.map((row) => {
+      const bytes = row.bytes instanceof Uint8Array ? row.bytes : new Uint8Array(row.bytes);
+      return {
+        ...row,
+        bytes,
+        blob: new Blob([bytes], { type: 'image/png' }),
+      };
+    });
+  } catch {
+    return [];
+  }
+}
+
+async function persistCartToDB() {
+  try {
+    const db = await openTemplateDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(CART_STORE, 'readwrite');
+      const store = tx.objectStore(CART_STORE);
+      store.clear();
+      state.cart.forEach((item, idx) => {
+        // Store raw Uint8Array bytes (skip Blob so Safari/iOS IndexedDB never trips)
+        const { blob, ...serializable } = item;
+        store.put({ ...serializable, orderIdx: idx });
+      });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch { /* ignore storage quota errors gracefully */ }
 }
 
 async function loadCustomTemplates() {
@@ -1059,13 +1104,14 @@ function renderCart() {
       triggerDownload(item.blob, makeStickerFilename(item, idx));
     });
     card.querySelector(`[data-dec="${idx}"]`).addEventListener('click', () => {
-      if (item.qty > 1) { item.qty--; renderCart(); }
+      if (item.qty > 1) { item.qty--; persistCartToDB(); renderCart(); }
     });
     card.querySelector(`[data-inc="${idx}"]`).addEventListener('click', () => {
-      if (item.qty < 20) { item.qty++; renderCart(); }
+      if (item.qty < 20) { item.qty++; persistCartToDB(); renderCart(); }
     });
     card.querySelector(`[data-del="${idx}"]`).addEventListener('click', () => {
       state.cart.splice(idx, 1);
+      persistCartToDB();
       renderCart();
     });
     el.cartList.appendChild(card);
@@ -1776,6 +1822,7 @@ function bindEvents() {
       qty: state.qty,
       ...res,
     });
+    persistCartToDB();
     renderCart();
     showToast(`已加入貼紙籃：${tpl.nameZh}（${getFilmLabel(state.film)} ×${state.qty}）`);
   });
@@ -1786,6 +1833,7 @@ function bindEvents() {
   });
   el.clearCartBtn.addEventListener('click', () => {
     state.cart = [];
+    persistCartToDB();
     renderCart();
   });
   el.downloadZipBtn.addEventListener('click', () => {
@@ -2035,6 +2083,7 @@ async function init() {
   const initial = state.templates.find((t) => t.series === 'UX') || state.templates[0];
   if (initial) selectTemplate(initial);
   setFilmMode('normal');
+  state.cart = await loadCartFromDB();
   renderCart();
 }
 
