@@ -359,9 +359,9 @@ input[type="color"] {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-height: calc(100dvh - 150px);
+  max-height: calc(100dvh - 104px);
   position: sticky;
-  top: 76px;
+  top: 16px;
 }
 
 .series-tabs {
@@ -613,7 +613,7 @@ input[type="color"] {
 
 .editor-body {
   display: grid;
-  grid-template-columns: minmax(280px, 1fr) 310px;
+  grid-template-columns: minmax(280px, 1fr) 334px;
   gap: 18px;
   align-items: start;
 }
@@ -729,7 +729,54 @@ input[type="color"] {
 .controls-col {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 11px;
+}
+
+.style-card {
+  gap: 9px;
+}
+
+.card-row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.card-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 2px 0;
+}
+
+.segmented-full {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  width: 100%;
+}
+
+.style-subpanel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.style-subpanel[hidden] {
+  display: none;
+}
+
+.color-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.color-row[hidden] {
+  display: none;
 }
 
 .control-card, .action-card {

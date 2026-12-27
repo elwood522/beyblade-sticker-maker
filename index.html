@@ -38,77 +38,6 @@
     </div>
   </header>
 
-  <!-- 置頂快捷選項列：貼膜選擇 + BEYBLADE X 外圈覆蓋 + 紋章背景色 -->
-  <section class="sticky-quickbar" aria-label="置頂快捷設計選項">
-    <div class="quickbar-inner">
-      <!-- 1. 貼膜必選 -->
-      <div class="qb-group qb-film">
-        <div class="qb-label">
-          <span class="step-pill">必選</span> 貼膜種類
-        </div>
-        <div class="segmented" role="radiogroup" aria-label="選擇貼膜種類" id="filmSelector">
-          <button type="button" class="seg-btn active" data-film="normal" aria-checked="true" role="radio">
-            普通款
-          </button>
-          <button type="button" class="seg-btn seg-holo" data-film="laser" aria-checked="false" role="radio">
-            ✨ 雷射玻璃膜
-          </button>
-        </div>
-        <label class="mini-check" id="holoPreviewWrap" hidden>
-          <input type="checkbox" id="holoPreviewToggle" checked>
-          <span>預覽閃光</span>
-        </label>
-      </div>
-
-      <div class="qb-divider" aria-hidden="true"></div>
-
-      <!-- 2. BEYBLADE X Iconic 外圈覆蓋（依標準圖分兩層改色 + 圖片上下圖層切換） -->
-      <div class="qb-group qb-frame">
-        <label class="switch-label">
-          <input type="checkbox" id="bxFrameToggle">
-          <span class="switch-ui" aria-hidden="true"></span>
-          <span class="qb-label-text">BEYBLADE X 經典外圈</span>
-        </label>
-        <div class="qb-subcontrols" id="bxFrameControls" hidden>
-          <label class="color-chip-input" title="淺藍色區域（外框主色）">
-            <span>外框色(淺藍位)</span>
-            <input type="color" id="bxFrameColor" value="#469adc">
-          </label>
-          <div class="swatch-row" id="bxFrameSwatches" aria-label="外框常用顏色"></div>
-
-          <div class="segmented segmented-xs" role="radiogroup" aria-label="圖片與外框覆蓋順序" id="frameOrderSelector">
-            <button type="button" class="seg-btn active" data-frame-order="above" aria-checked="true" role="radio" title="淺藍與黑色外框蓋在客人圖片邊緣上">外框蓋住邊緣</button>
-            <button type="button" class="seg-btn" data-frame-order="below" aria-checked="false" role="radio" title="客人圖片覆蓋在外框之上（立體突破邊框效果）">圖片蓋在框上</button>
-          </div>
-
-          <div class="segmented segmented-xs" role="radiogroup" aria-label="外圈旋轉方向" id="frameRotateSelector">
-            <button type="button" class="seg-btn active" data-frame-rot="0" aria-checked="true" role="radio">標準 0°</button>
-            <button type="button" class="seg-btn" data-frame-rot="90" aria-checked="false" role="radio">90°</button>
-            <button type="button" class="seg-btn" data-frame-rot="180" aria-checked="false" role="radio">180°</button>
-            <button type="button" class="seg-btn" data-frame-rot="270" aria-checked="false" role="radio">270°</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="qb-divider" aria-hidden="true"></div>
-
-      <!-- 3. 內圈／紋章背景顏色（對應深藍色區域） -->
-      <div class="qb-group qb-bg">
-        <div class="qb-label" id="bgModeLabel">內圈底色(深藍位)</div>
-        <div class="segmented segmented-xs" role="radiogroup" aria-label="紋章背景模式" id="bgModeSelector">
-          <button type="button" class="seg-btn active" data-bg="transparent" aria-checked="true" role="radio">透明</button>
-          <button type="button" class="seg-btn" data-bg="solid" aria-checked="false" role="radio">純色</button>
-          <button type="button" class="seg-btn" data-bg="gradient" aria-checked="false" role="radio">漸層</button>
-        </div>
-        <div class="qb-subcontrols" id="bgColorControls" hidden>
-          <input type="color" id="bgColor1" value="#204a87" aria-label="內圈底色主色">
-          <input type="color" id="bgColor2" value="#0f172a" aria-label="漸層第二色" hidden>
-          <div class="swatch-row" id="bgSwatches" aria-label="常用內圈底色"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <main class="app-main">
     <!-- 左側：BX / UX / CX 陀螺選擇面板 -->
     <aside class="panel selector-panel" aria-label="陀螺系列與紋章選擇">
@@ -173,11 +102,79 @@
 
           <!-- 控制面板 -->
           <div class="controls-col">
+            <!-- 1. 必選貼膜種類 -->
+            <div class="control-card style-card">
+              <div class="card-row-between">
+                <div class="qb-label"><span class="step-pill">必選</span> 貼膜種類</div>
+                <label class="mini-check" id="holoPreviewWrap" hidden>
+                  <input type="checkbox" id="holoPreviewToggle" checked>
+                  <span>預覽閃光</span>
+                </label>
+              </div>
+              <div class="segmented segmented-full" role="radiogroup" aria-label="選擇貼膜種類" id="filmSelector">
+                <button type="button" class="seg-btn active" data-film="normal" aria-checked="true" role="radio">
+                  普通款
+                </button>
+                <button type="button" class="seg-btn seg-holo" data-film="laser" aria-checked="false" role="radio">
+                  ✨ 雷射玻璃膜
+                </button>
+              </div>
+            </div>
+
             <div class="upload-row">
               <input type="file" id="imageFileInput" accept="image/*" hidden>
               <button type="button" class="btn btn-accent btn-full" id="uploadImageBtn">
                 <span aria-hidden="true">📤</span> 選擇／更換貼紙圖片
               </button>
+            </div>
+
+            <!-- 2. BEYBLADE X 經典外圈 + 內圈底色 -->
+            <div class="control-card style-card">
+              <div class="card-row-between">
+                <label class="switch-label">
+                  <input type="checkbox" id="bxFrameToggle">
+                  <span class="switch-ui" aria-hidden="true"></span>
+                  <span class="qb-label-text">BEYBLADE X 經典外圈</span>
+                </label>
+              </div>
+
+              <div class="style-subpanel" id="bxFrameControls" hidden>
+                <div class="color-row">
+                  <label class="color-chip-input" title="淺藍色區域（外框主色）">
+                    <span>外框色(淺藍位)</span>
+                    <input type="color" id="bxFrameColor" value="#469adc">
+                  </label>
+                  <div class="swatch-row" id="bxFrameSwatches" aria-label="外框常用顏色"></div>
+                </div>
+
+                <div class="segmented segmented-xs segmented-full" role="radiogroup" aria-label="圖片與外框覆蓋順序" id="frameOrderSelector">
+                  <button type="button" class="seg-btn active" data-frame-order="above" aria-checked="true" role="radio" title="淺藍與黑色外框蓋在客人圖片邊緣上">外框蓋住邊緣</button>
+                  <button type="button" class="seg-btn" data-frame-order="below" aria-checked="false" role="radio" title="客人圖片覆蓋在外框之上（立體突破邊框效果）">圖片蓋在框上</button>
+                </div>
+
+                <div class="segmented segmented-xs segmented-full" role="radiogroup" aria-label="外圈旋轉方向" id="frameRotateSelector">
+                  <button type="button" class="seg-btn active" data-frame-rot="0" aria-checked="true" role="radio">標準 0°</button>
+                  <button type="button" class="seg-btn" data-frame-rot="90" aria-checked="false" role="radio">90°</button>
+                  <button type="button" class="seg-btn" data-frame-rot="180" aria-checked="false" role="radio">180°</button>
+                  <button type="button" class="seg-btn" data-frame-rot="270" aria-checked="false" role="radio">270°</button>
+                </div>
+              </div>
+
+              <div class="card-divider"></div>
+
+              <div class="card-row-between">
+                <div class="qb-label" id="bgModeLabel">內圈底色(深藍位)</div>
+                <div class="segmented segmented-xs" role="radiogroup" aria-label="紋章背景模式" id="bgModeSelector">
+                  <button type="button" class="seg-btn active" data-bg="transparent" aria-checked="true" role="radio">透明</button>
+                  <button type="button" class="seg-btn" data-bg="solid" aria-checked="false" role="radio">純色</button>
+                  <button type="button" class="seg-btn" data-bg="gradient" aria-checked="false" role="radio">漸層</button>
+                </div>
+              </div>
+              <div class="color-row" id="bgColorControls" hidden>
+                <input type="color" id="bgColor1" value="#204a87" aria-label="內圈底色主色">
+                <input type="color" id="bgColor2" value="#0f172a" aria-label="漸層第二色" hidden>
+                <div class="swatch-row" id="bgSwatches" aria-label="常用內圈底色"></div>
+              </div>
             </div>
 
             <div class="control-card">
