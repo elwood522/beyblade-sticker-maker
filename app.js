@@ -67,6 +67,7 @@ const state = {
 
   // User image & transform (normalized in 1000-unit template coordinate space)
   userImage: null,
+  userImageDataUrl: '',
   userImageName: '',
   imgX: 0,
   imgY: 0,
@@ -82,6 +83,7 @@ const state = {
 
   // Multi-sticker cart
   cart: [],
+  editingCartId: null,
   lastOrderResult: null,
   lastSubmitAt: 0,
 
@@ -149,6 +151,7 @@ const el = {
   qtyPlusBtn: document.getElementById('qtyPlusBtn'),
   qtyInput: document.getElementById('qtyInput'),
   addToCartBtn: document.getElementById('addToCartBtn'),
+  cancelEditCartBtn: document.getElementById('cancelEditCartBtn'),
   downloadSingleBtn: document.getElementById('downloadSingleBtn'),
 
   headerCartCount: document.getElementById('headerCartCount'),
@@ -206,6 +209,7 @@ const el = {
   cartPreviewTitle: document.getElementById('cartPreviewTitle'),
   cartPreviewImg: document.getElementById('cartPreviewImg'),
   cartPreviewMeta: document.getElementById('cartPreviewMeta'),
+  cartPreviewEditBtn: document.getElementById('cartPreviewEditBtn'),
   cartPreviewDownloadBtn: document.getElementById('cartPreviewDownloadBtn'),
 
   toastContainer: document.getElementById('toastContainer'),
@@ -903,6 +907,18 @@ function escapeHtml(str) {
 // ============================================================================
 // Image Loading & Fit Helpers
 // ============================================================================
+function imageToCompactDataUrl(img, maxDim = 1400) {
+  const iw = img.naturalWidth || img.width;
+  const ih = img.naturalHeight || img.height;
+  const scale = Math.min(1, maxDim / Math.max(iw, ih));
+  const w = Math.max(1, Math.round(iw * scale));
+  const h = Math.max(1, Math.round(ih * scale));
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  c.getContext('2d').drawImage(img, 0, 0, w, h);
+  return c.toDataURL('image/png');
+}
+
 function loadUserImageFile(file) {
   if (!file || !file.type.startsWith('image/')) {
     showToast('請上傳圖片檔案（PNG / JPG / WebP）');
@@ -913,6 +929,7 @@ function loadUserImageFile(file) {
   img.onload = () => {
     URL.revokeObjectURL(url);
     state.userImage = img;
+    state.userImageDataUrl = imageToCompactDataUrl(img);
     state.userImageName = file.name.replace(/\.[^.]+$/, '');
     el.dropOverlay.classList.add('hidden');
     fitImageToMask(true);
@@ -1071,6 +1088,124 @@ function makeStickerFilename(item, index) {
   return `${num}_${filmTag}_${safeName}${invTag}_${item.widthInch.toFixed(2)}in_x${item.qty}.png`;
 }
 
+function snapshotDesignState() {
+  return {
+    sourceDataUrl: state.userImageDataUrl || '',
+    userImageName: state.userImageName || '',
+    imgX: state.imgX,
+    imgY: state.imgY,
+    imgScale: state.imgScale,
+    imgRotate: state.imgRotate,
+    flipH: state.flipH,
+    flipV: state.flipV,
+    film: state.film,
+    maskInverted: state.maskInverted,
+    widthInch: clampWidthInch(state.widthInch),
+    qty: state.qty,
+    bxFrameEnabled: state.bxFrameEnabled,
+    bxFrameColor: state.bxFrameColor,
+    bxFrameOrder: state.bxFrameOrder,
+    bxFrameRot: state.bxFrameRot,
+    bgMode: state.bgMode,
+    bgColor1: state.bgColor1,
+    bgColor2: state.bgColor2,
+  };
+}
+
+function setEditingCartMode(cartId) {
+  state.editingCartId = cartId;
+  const isEditing = Boolean(cartId);
+  el.addToCartBtn.textContent = isEditing ? '💾 更新這張貼紙' : '＋ 加入貼紙籃';
+  el.cancelEditCartBtn.hidden = !isEditing;
+  renderCart();
+}
+
+function setInvertPatternUI(inverted) {
+  state.maskInverted = Boolean(inverted);
+  el.invertPatternBtn.classList.toggle('active', state.maskInverted);
+  el.invertPatternBtn.setAttribute('aria-pressed', state.maskInverted ? 'true' : 'false');
+  el.invertPatternBtn.innerHTML = state.maskInverted
+    ? '<span aria-hidden="true">🔄</span> 形狀已倒轉 180°（按此還原）'
+    : '<span aria-hidden="true">🔄</span> 倒轉陀螺形狀 (180°)';
+}
+
+function setFrameOrderUI(order) {
+  state.bxFrameOrder = order === 'below' ? 'below' : 'above';
+  el.frameOrderSelector?.querySelectorAll('[data-frame-order]').forEach((b) => {
+    const active = b.dataset.frameOrder === state.bxFrameOrder;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-checked', active ? 'true' : 'false');
+  });
+}
+
+async function editCartItem(item) {
+  const tpl = state.templates.find((t) => t.id === item.beyId) || state.selectedTemplate;
+  if (tpl) selectTemplate(tpl);
+
+  const d = item.designState || {};
+  setFilmMode(d.film || item.film || 'normal');
+  setInvertPatternUI(d.maskInverted ?? item.maskInverted ?? false);
+
+  state.widthInch = clampWidthInch(d.widthInch ?? item.widthInch ?? tpl?.widthInch ?? 0.67);
+  el.widthInchInput.value = state.widthInch.toFixed(2);
+  updateComputedSizeDisplay();
+
+  state.qty = Math.max(1, Math.min(20, item.qty || d.qty || 1));
+  el.qtyInput.value = state.qty;
+
+  // Restore Beyblade X Iconic frame & background settings
+  state.bxFrameEnabled = Boolean(d.bxFrameEnabled);
+  el.bxFrameToggle.checked = state.bxFrameEnabled;
+  el.bxFrameControls.hidden = !state.bxFrameEnabled;
+  state.bxFrameColor = d.bxFrameColor || tpl?.accent || '#469adc';
+  el.bxFrameColor.value = state.bxFrameColor;
+  setFrameOrderUI(d.bxFrameOrder || 'above');
+  setFrameRot(Number(d.bxFrameRot) || 0);
+
+  state.bgColor1 = d.bgColor1 || '#204a87';
+  state.bgColor2 = d.bgColor2 || '#0f172a';
+  el.bgColor1.value = state.bgColor1;
+  el.bgColor2.value = state.bgColor2;
+  setBgMode(d.bgMode || 'black');
+
+  // Restore source image (or fallback to exported PNG if item was saved before edit support)
+  const imgSrc = d.sourceDataUrl || item.thumbDataUrl || '';
+  if (imgSrc) {
+    await new Promise((resolve) => {
+      const im = new Image();
+      im.onload = () => {
+        state.userImage = im;
+        state.userImageDataUrl = d.sourceDataUrl || imgSrc;
+        state.userImageName = d.userImageName || item.nameZh;
+        el.dropOverlay.classList.add('hidden');
+        if (d.sourceDataUrl) {
+          state.imgX = d.imgX || 0;
+          state.imgY = d.imgY || 0;
+          state.imgScale = d.imgScale || 1;
+          state.imgRotate = d.imgRotate || 0;
+          state.flipH = Boolean(d.flipH);
+          state.flipV = Boolean(d.flipV);
+          syncTransformSliders();
+        } else {
+          fitImageToMask(true);
+        }
+        resolve();
+      };
+      im.onerror = () => resolve();
+      im.src = imgSrc;
+    });
+  } else {
+    state.userImage = null;
+    state.userImageDataUrl = '';
+    el.dropOverlay.classList.remove('hidden');
+  }
+
+  setEditingCartMode(item.id);
+  renderEditorPreview();
+  document.querySelector('.editor-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  showToast(`正在重新編輯：${item.nameZh}（調整完按右上角「💾 更新這張貼紙」）`);
+}
+
 function openCartPreview(item, idx) {
   el.cartPreviewTitle.textContent = `${item.series} · ${item.nameZh}${item.maskInverted ? '（形狀倒轉 180°）' : ''}`;
   el.cartPreviewImg.src = item.thumbDataUrl;
@@ -1080,6 +1215,10 @@ function openCartPreview(item, idx) {
     <span class="mono">${item.widthInch.toFixed(2)}" × ${item.heightInch.toFixed(2)}" (${item.pxW}×${item.pxH} px @ 600 DPI)</span>
     <span>數量：<strong>×${item.qty} 張</strong></span>
   `;
+  el.cartPreviewEditBtn.onclick = () => {
+    el.cartPreviewDialog.close();
+    editCartItem(item);
+  };
   el.cartPreviewDownloadBtn.onclick = () => {
     triggerDownload(item.blob, makeStickerFilename(item, idx));
   };
@@ -1108,20 +1247,22 @@ function renderCart() {
   el.cartList.innerHTML = '';
 
   state.cart.forEach((item, idx) => {
+    const isEditing = state.editingCartId === item.id;
     const card = document.createElement('div');
-    card.className = 'cart-item';
+    card.className = `cart-item${isEditing ? ' editing' : ''}`;
     card.innerHTML = `
       <button type="button" class="cart-thumb" data-zoom="${idx}" title="點擊放大預覽" aria-label="放大預覽 ${escapeHtml(item.nameZh)}">
         <img src="${item.thumbDataUrl}" alt="${escapeHtml(item.nameZh)}">
       </button>
       <div class="cart-info">
-        <div class="cart-item-title">${escapeHtml(item.series)} · ${escapeHtml(item.nameZh)}${item.maskInverted ? '（形狀倒轉）' : ''}</div>
+        <div class="cart-item-title">${escapeHtml(item.series)} · ${escapeHtml(item.nameZh)}${item.maskInverted ? '（形狀倒轉）' : ''} ${isEditing ? '<span class="editing-pill">編輯中</span>' : ''}</div>
         <div class="cart-item-meta">
           <span class="film-tag ${item.film}">${item.film === 'laser' ? '✨ 雷射玻璃膜' : '普通款'}</span>
           <span class="mono">${item.widthInch.toFixed(2)}"×${item.heightInch.toFixed(2)}"</span>
           <span>×${item.qty} 張</span>
         </div>
         <div class="cart-item-actions">
+          <button type="button" class="btn btn-accent btn-xs" data-edit="${idx}">✏️ 編輯</button>
           <button type="button" class="btn btn-surface btn-xs" data-dl="${idx}">⬇ PNG</button>
           <button type="button" class="btn btn-ghost btn-xs" data-dec="${idx}">−</button>
           <button type="button" class="btn btn-ghost btn-xs" data-inc="${idx}">＋</button>
@@ -1133,6 +1274,9 @@ function renderCart() {
     card.querySelector(`[data-zoom="${idx}"]`).addEventListener('click', () => {
       openCartPreview(item, idx);
     });
+    card.querySelector(`[data-edit="${idx}"]`).addEventListener('click', () => {
+      editCartItem(item);
+    });
     card.querySelector(`[data-dl="${idx}"]`).addEventListener('click', () => {
       triggerDownload(item.blob, makeStickerFilename(item, idx));
     });
@@ -1143,7 +1287,8 @@ function renderCart() {
       if (item.qty < 20) { item.qty++; persistCartToDB(); renderCart(); }
     });
     card.querySelector(`[data-del="${idx}"]`).addEventListener('click', () => {
-      state.cart.splice(idx, 1);
+      const removed = state.cart.splice(idx, 1)[0];
+      if (removed && state.editingCartId === removed.id) setEditingCartMode(null);
       persistCartToDB();
       renderCart();
     });
@@ -1775,12 +1920,7 @@ function bindEvents() {
 
   // Invert Beyblade pattern 180°
   el.invertPatternBtn.addEventListener('click', () => {
-    state.maskInverted = !state.maskInverted;
-    el.invertPatternBtn.classList.toggle('active', state.maskInverted);
-    el.invertPatternBtn.setAttribute('aria-pressed', state.maskInverted ? 'true' : 'false');
-    el.invertPatternBtn.innerHTML = state.maskInverted
-      ? '<span aria-hidden="true">🔄</span> 形狀已倒轉 180°（按此還原）'
-      : '<span aria-hidden="true">🔄</span> 倒轉陀螺形狀 (180°)';
+    setInvertPatternUI(!state.maskInverted);
     renderEditorPreview();
     showToast(state.maskInverted ? '已將陀螺剪裁形狀倒轉 180°（圖片維持正向）' : '已還原陀螺剪裁形狀為正向');
   });
@@ -1832,18 +1972,43 @@ function bindEvents() {
     showToast(`已儲存 600 DPI 實寸 PNG（寬 ${res.widthInch.toFixed(2)}" × 高 ${res.heightInch.toFixed(2)}"）`);
   });
 
-  // Add to Cart
+  // Add to Cart (or Update existing cart item when in edit mode)
   el.addToCartBtn.addEventListener('click', async () => {
     if (!state.userImage && state.bgMode === 'black' && !state.bxFrameEnabled) {
       showToast('請先上傳圖片，再加入貼紙籃！');
       return;
     }
+    const res = await exportCurrentSticker600DPI();
+    const tpl = state.selectedTemplate;
+    const designState = snapshotDesignState();
+
+    if (state.editingCartId) {
+      const idx = state.cart.findIndex((i) => i.id === state.editingCartId);
+      if (idx !== -1) {
+        state.cart[idx] = {
+          id: state.editingCartId,
+          beyId: tpl.id,
+          series: tpl.series,
+          nameZh: tpl.nameZh,
+          nameEn: tpl.nameEn,
+          film: state.film,
+          maskInverted: state.maskInverted,
+          qty: state.qty,
+          designState,
+          ...res,
+        };
+        setEditingCartMode(null);
+        persistCartToDB();
+        showToast(`已更新貼紙籃設計：${tpl.nameZh}（${getFilmLabel(state.film)} ×${state.qty}）`);
+        return;
+      }
+      setEditingCartMode(null);
+    }
+
     if (state.cart.length >= MAX_CART_STICKERS) {
       showToast(`每張訂單最多加入 ${MAX_CART_STICKERS} 款不同設計`);
       return;
     }
-    const res = await exportCurrentSticker600DPI();
-    const tpl = state.selectedTemplate;
     state.cart.push({
       id: `item-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       beyId: tpl.id,
@@ -1853,11 +2018,17 @@ function bindEvents() {
       film: state.film,
       maskInverted: state.maskInverted,
       qty: state.qty,
+      designState,
       ...res,
     });
     persistCartToDB();
     renderCart();
     showToast(`已加入貼紙籃：${tpl.nameZh}（${getFilmLabel(state.film)} ×${state.qty}）`);
+  });
+
+  el.cancelEditCartBtn.addEventListener('click', () => {
+    setEditingCartMode(null);
+    showToast('已取消編輯');
   });
 
   // Cart Actions
@@ -1866,6 +2037,7 @@ function bindEvents() {
   });
   el.clearCartBtn.addEventListener('click', () => {
     state.cart = [];
+    setEditingCartMode(null);
     persistCartToDB();
     renderCart();
   });

@@ -85,6 +85,9 @@
             <button type="button" class="btn btn-primary btn-sm" id="addToCartBtn">
               ＋ 加入貼紙籃
             </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="cancelEditCartBtn" hidden>
+              取消編輯
+            </button>
             <button type="button" class="btn btn-surface btn-sm" id="downloadSingleBtn">
               ⬇ 儲存 600 DPI PNG
             </button>
@@ -455,7 +458,8 @@
         <div class="cart-preview-meta" id="cartPreviewMeta"></div>
       </div>
       <div class="dialog-footer">
-        <button type="button" class="btn btn-surface" id="cartPreviewDownloadBtn">⬇ 下載這張 600 DPI PNG</button>
+        <button type="button" class="btn btn-accent" id="cartPreviewEditBtn">✏️ 重新編輯</button>
+        <button type="button" class="btn btn-surface" id="cartPreviewDownloadBtn">⬇ 下載 600 DPI PNG</button>
         <button type="button" class="btn btn-primary" data-close-dialog autofocus>關閉</button>
       </div>
     </div>
