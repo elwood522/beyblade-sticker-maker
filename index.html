@@ -20,7 +20,7 @@
         <span class="brand-badge" aria-hidden="true">X</span>
         <div>
           <h1 class="brand-title">BEYBLADE X 陀螺貼紙剪裁器</h1>
-          <p class="brand-sub">600 DPI 實寸去背 PNG · Silhouette Studio 直接切割</p>
+          <p class="brand-sub">600 DPI 實寸去背 PNG · 客製陀螺紋章貼紙</p>
         </div>
       </div>
       <div class="header-actions">
@@ -75,11 +75,19 @@
               <p class="selected-specs" id="activeBeySpecs">寬度 0.67" · 600 DPI</p>
             </div>
           </div>
-          <div class="editor-head-right">
-            <button type="button" class="btn btn-surface btn-sm pattern-invert-btn" id="invertPatternBtn" aria-pressed="false" title="將陀螺紋章剪裁形狀上下倒轉 180°，再自由放上自訂圖片">
-              <span aria-hidden="true">🔄</span> 倒轉陀螺形狀 (180°)
-            </button>
+          <div class="editor-head-actions">
             <div class="film-indicator" id="activeFilmBadge">貼膜：普通款</div>
+            <div class="qty-stepper qty-stepper-sm" title="製作張數">
+              <button type="button" class="qty-btn" id="qtyMinusBtn" aria-label="減少張數">−</button>
+              <input type="number" id="qtyInput" min="1" max="20" value="1" aria-label="製作張數">
+              <button type="button" class="qty-btn" id="qtyPlusBtn" aria-label="增加張數">＋</button>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="addToCartBtn">
+              ＋ 加入貼紙籃
+            </button>
+            <button type="button" class="btn btn-surface btn-sm" id="downloadSingleBtn">
+              ⬇ 儲存 600 DPI PNG
+            </button>
           </div>
         </div>
 
@@ -87,7 +95,7 @@
           <!-- 互動預覽畫布 -->
           <div class="stage-wrap">
             <div class="canvas-stage" id="canvasStage">
-              <canvas id="editorCanvas" width="600" height="600" aria-label="貼紙剪裁預覽畫布"></canvas>
+              <canvas id="editorCanvas" width="720" height="720" aria-label="貼紙剪裁預覽畫布"></canvas>
               <div class="drop-overlay" id="dropOverlay">
                 <div class="drop-card">
                   <div class="drop-icon" aria-hidden="true">🖼️</div>
@@ -97,7 +105,7 @@
               </div>
               <div class="holo-preview-tag" id="holoPreviewTag" hidden>✨ 雷射玻璃膜預覽（匯出原圖不含反光）</div>
             </div>
-            <p class="stage-tip">拖拉調整位置 · 滾輪／雙指縮放 · 虛線即為 Silhouette 切割邊線</p>
+            <p class="stage-tip">拖拉調整位置 · 滾輪／雙指縮放 · 虛線即為貼紙實際裁剪邊線</p>
           </div>
 
           <!-- 控制面板 -->
@@ -218,24 +226,12 @@
               </div>
             </div>
 
-            <!-- 張數與主要輸出按鈕 -->
+            <!-- 陀螺形狀倒轉與儲存提醒 -->
             <div class="action-card">
-              <div class="qty-row">
-                <span class="qty-label">製作張數</span>
-                <div class="qty-stepper">
-                  <button type="button" class="qty-btn" id="qtyMinusBtn" aria-label="減少張數">−</button>
-                  <input type="number" id="qtyInput" min="1" max="20" value="1" aria-label="製作張數">
-                  <button type="button" class="qty-btn" id="qtyPlusBtn" aria-label="增加張數">＋</button>
-                </div>
-              </div>
-
-              <button type="button" class="btn btn-primary btn-full btn-lg" id="addToCartBtn">
-                ＋ 加入貼紙籃（準備提交給店主）
+              <button type="button" class="btn btn-surface btn-full pattern-invert-btn" id="invertPatternBtn" aria-pressed="false" title="將陀螺紋章剪裁形狀上下倒轉 180°，再自由放上自訂圖片">
+                <span aria-hidden="true">🔄</span> 倒轉陀螺形狀 (180°)
               </button>
-              <button type="button" class="btn btn-surface btn-full" id="downloadSingleBtn">
-                ⬇ 直接儲存這張 600 DPI 實寸 PNG
-              </button>
-              <p class="save-note">提醒：自己儲存嘅 PNG 適合電腦直接切割；如要傳給店主印製，請加入貼紙籃一鍵無損提交（避免 IG 壓縮重置大細）。</p>
+              <p class="save-note">提醒：自己儲存嘅 PNG 適合個人保存；如要傳給店主印製，請按上方「＋ 加入貼紙籃」再一鍵無損提交（避免 IG 壓縮重置大細）。</p>
             </div>
           </div>
         </div>

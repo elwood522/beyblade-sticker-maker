@@ -629,7 +629,7 @@ function renderEditorPreview() {
   ctx.clearRect(0, 0, cw, ch);
   if (!tpl) return;
 
-  const pad = 54;
+  const pad = 26;
   const drawArea = cw - pad * 2;
   const scale = drawArea / Math.max(tpl.vw, tpl.vh);
   const ox = (cw - tpl.vw * scale) / 2;
@@ -910,7 +910,7 @@ function setupCanvasInteractions() {
     const tpl = state.selectedTemplate;
     if (!tpl) return 1;
     const rect = el.canvasStage.getBoundingClientRect();
-    const drawArea = (el.editorCanvas.width - 108) / el.editorCanvas.width * rect.width;
+    const drawArea = (el.editorCanvas.width - 52) / el.editorCanvas.width * rect.width;
     return Math.max(tpl.vw, tpl.vh) / drawArea;
   };
 
