@@ -907,7 +907,7 @@ function escapeHtml(str) {
 // ============================================================================
 // Image Loading & Fit Helpers
 // ============================================================================
-function imageToCompactDataUrl(img, maxDim = 1400) {
+function imageToCompactDataUrl(img, maxDim = 1600) {
   const iw = img.naturalWidth || img.width;
   const ih = img.naturalHeight || img.height;
   const scale = Math.min(1, maxDim / Math.max(iw, ih));
@@ -916,7 +916,7 @@ function imageToCompactDataUrl(img, maxDim = 1400) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   c.getContext('2d').drawImage(img, 0, 0, w, h);
-  return c.toDataURL('image/png');
+  return { dataUrl: c.toDataURL('image/png'), w, h };
 }
 
 function loadUserImageFile(file) {
@@ -928,12 +928,18 @@ function loadUserImageFile(file) {
   const img = new Image();
   img.onload = () => {
     URL.revokeObjectURL(url);
-    state.userImage = img;
-    state.userImageDataUrl = imageToCompactDataUrl(img);
-    state.userImageName = file.name.replace(/\.[^.]+$/, '');
-    el.dropOverlay.classList.add('hidden');
-    fitImageToMask(true);
-    showToast(`已載入圖片：${file.name}`);
+    // Normalize into clean uncropped original dataUrl and load from it so saved scale matches 1:1!
+    const compact = imageToCompactDataUrl(img);
+    const cleanImg = new Image();
+    cleanImg.onload = () => {
+      state.userImage = cleanImg;
+      state.userImageDataUrl = compact.dataUrl;
+      state.userImageName = file.name.replace(/\.[^.]+$/, '');
+      el.dropOverlay.classList.add('hidden');
+      fitImageToMask(true);
+      showToast(`已載入圖片：${file.name}`);
+    };
+    cleanImg.src = compact.dataUrl;
   };
   img.onerror = () => {
     URL.revokeObjectURL(url);
@@ -1085,12 +1091,15 @@ function makeStickerFilename(item, index) {
   const safeName = `${item.series}_${item.nameEn || item.nameZh}`.replace(/[^a-zA-Z0-9_\u4e00-\u9fff-]+/g, '_');
   const filmTag = item.film === 'laser' ? '雷射玻璃膜' : '普通款';
   const invTag = item.maskInverted ? '_180倒轉' : '';
-  return `${num}_${filmTag}_${safeName}${invTag}_${item.widthInch.toFixed(2)}in_x${item.qty}.png`;
+  const inchSafe = item.widthInch.toFixed(2).replace('.', '-');
+  return `${num}_${filmTag}_${safeName}${invTag}_${inchSafe}in_x${item.qty}.png`;
 }
 
 function snapshotDesignState() {
   return {
     sourceDataUrl: state.userImageDataUrl || '',
+    sourceW: state.userImage?.naturalWidth || state.userImage?.width || 0,
+    sourceH: state.userImage?.naturalHeight || state.userImage?.height || 0,
     userImageName: state.userImageName || '',
     imgX: state.imgX,
     imgY: state.imgY,
@@ -1168,20 +1177,22 @@ async function editCartItem(item) {
   el.bgColor2.value = state.bgColor2;
   setBgMode(d.bgMode || 'black');
 
-  // Restore source image (or fallback to exported PNG if item was saved before edit support)
+  // Restore original uncropped source image (with exact scale compensation!)
+  const hasOriginalSource = Boolean(d.sourceDataUrl);
   const imgSrc = d.sourceDataUrl || item.thumbDataUrl || '';
   if (imgSrc) {
     await new Promise((resolve) => {
       const im = new Image();
       im.onload = () => {
         state.userImage = im;
-        state.userImageDataUrl = d.sourceDataUrl || imgSrc;
+        state.userImageDataUrl = hasOriginalSource ? d.sourceDataUrl : '';
         state.userImageName = d.userImageName || item.nameZh;
         el.dropOverlay.classList.add('hidden');
-        if (d.sourceDataUrl) {
+        if (hasOriginalSource) {
+          const ratio = (d.sourceW && im.naturalWidth) ? (d.sourceW / im.naturalWidth) : 1;
           state.imgX = d.imgX || 0;
           state.imgY = d.imgY || 0;
-          state.imgScale = d.imgScale || 1;
+          state.imgScale = (d.imgScale || 1) * ratio;
           state.imgRotate = d.imgRotate || 0;
           state.flipH = Boolean(d.flipH);
           state.flipV = Boolean(d.flipV);
@@ -1203,7 +1214,11 @@ async function editCartItem(item) {
   setEditingCartMode(item.id);
   renderEditorPreview();
   document.querySelector('.editor-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  showToast(`正在重新編輯：${item.nameZh}（調整完按右上角「💾 更新這張貼紙」）`);
+  if (hasOriginalSource) {
+    showToast(`已載入未剪裁原圖重新編輯：${item.nameZh}（改完按「💾 更新這張貼紙」）`, 3200);
+  } else {
+    showToast(`此張為更新前加入的舊項目（未含原圖），可按「選擇／更換貼紙圖片」換回完整原圖再更新！`, 4200);
+  }
 }
 
 function openCartPreview(item, idx) {
