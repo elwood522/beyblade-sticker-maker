@@ -61,7 +61,7 @@ const state = {
   bxFrameColor: '#469adc', // 淺藍色外框主色
   bxFrameOrder: 'above',   // 'above' = 外框蓋住圖片邊緣 | 'below' = 圖片覆蓋在外框上層
   bxFrameRot: 0,           // 0 | 90 | 180 | 270 degrees (keeps BEYBLADE X text readable, never mirrored)
-  bgMode: 'transparent',   // 'transparent' | 'solid' | 'gradient'（開啟外圈時即控制深藍色內圈底色）
+  bgMode: 'black',         // 'black' (unfilled area auto-fills #000000) | 'solid' | 'gradient'
   bgColor1: '#204a87',
   bgColor2: '#0f172a',
 
@@ -533,10 +533,12 @@ function getFrameBox(vw, vh) {
 }
 
 function drawBeybladeXCenterLayer(c, vw, vh, opts) {
-  if (!frameLayers.ready || opts.bgMode === 'transparent') return;
+  if (!frameLayers.ready) return;
   const { x, y, size } = getFrameBox(vw, vh);
-  let fillStyle = opts.bgColor1;
-  if (opts.bgMode === 'gradient') {
+  let fillStyle = '#000000';
+  if (opts.bgMode === 'solid') {
+    fillStyle = opts.bgColor1;
+  } else if (opts.bgMode === 'gradient') {
     const g = tintCtx.createLinearGradient(0, 0, tintCanvas.width, tintCanvas.height);
     g.addColorStop(0, opts.bgColor1);
     g.addColorStop(1, opts.bgColor2);
@@ -629,7 +631,12 @@ function drawStickerContent(targetCtx, tpl, opts) {
   targetCtx.save();
   targetCtx.clip(maskPath, fillRule || 'evenodd');
 
-  // 1. Background / Deep-Blue Inner Circle Layer (always beneath user image)
+  // 1. Base black fill inside the clipped Beyblade silhouette so any unfilled area
+  //    (when uploaded image is too small or has transparent edges) is ALWAYS solid black!
+  targetCtx.fillStyle = '#000000';
+  targetCtx.fillRect(0, 0, vw, vh);
+
+  // 1B. Optional solid/gradient background or Deep-Blue Inner Circle Layer
   if (opts.bxFrameEnabled && frameLayers.ready) {
     drawBeybladeXCenterLayer(targetCtx, vw, vh, opts);
   } else if (opts.bgMode === 'solid') {
@@ -1632,7 +1639,7 @@ function initSwatches() {
     b.addEventListener('click', () => {
       state.bgColor1 = color;
       el.bgColor1.value = color;
-      if (state.bgMode === 'transparent') setBgMode('solid');
+      if (state.bgMode === 'black') setBgMode('solid');
       renderEditorPreview();
     });
     el.bgSwatches.appendChild(b);
@@ -1646,7 +1653,7 @@ function setBgMode(mode) {
     b.classList.toggle('active', active);
     b.setAttribute('aria-checked', active ? 'true' : 'false');
   });
-  el.bgColorControls.hidden = mode === 'transparent';
+  el.bgColorControls.hidden = mode === 'black';
   el.bgColor2.hidden = mode !== 'gradient';
   renderEditorPreview();
 }
@@ -1682,8 +1689,8 @@ function bindEvents() {
   el.bxFrameToggle.addEventListener('change', () => {
     state.bxFrameEnabled = el.bxFrameToggle.checked;
     el.bxFrameControls.hidden = !state.bxFrameEnabled;
-    // When enabling the Iconic frame and bg is still transparent, default inner circle to classic deep blue!
-    if (state.bxFrameEnabled && state.bgMode === 'transparent') {
+    // When enabling the Iconic frame and bg is still default black, default inner circle to classic deep blue!
+    if (state.bxFrameEnabled && state.bgMode === 'black') {
       setBgMode('solid');
     } else {
       renderEditorPreview();
@@ -1806,7 +1813,7 @@ function bindEvents() {
 
   // Direct Save 600 DPI PNG (no code / no auth needed!)
   el.downloadSingleBtn.addEventListener('click', async () => {
-    if (!state.userImage && state.bgMode === 'transparent' && !state.bxFrameEnabled) {
+    if (!state.userImage && state.bgMode === 'black' && !state.bxFrameEnabled) {
       showToast('請先上傳貼紙圖片或設定背景顏色！');
       return;
     }
@@ -1827,7 +1834,7 @@ function bindEvents() {
 
   // Add to Cart
   el.addToCartBtn.addEventListener('click', async () => {
-    if (!state.userImage && state.bgMode === 'transparent' && !state.bxFrameEnabled) {
+    if (!state.userImage && state.bgMode === 'black' && !state.bxFrameEnabled) {
       showToast('請先上傳圖片，再加入貼紙籃！');
       return;
     }
