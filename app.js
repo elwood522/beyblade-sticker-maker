@@ -90,8 +90,10 @@ const state = {
   // Add-template wizard state
   pendingNewTpl: null,
 
-  // Settings (persisted in localStorage)
-  gasUrl: localStorage.getItem('bey_gas_url') || DEFAULT_APPS_SCRIPT_URL,
+  // Settings (persisted in localStorage; always fall back to verified DEFAULT_APPS_SCRIPT_URL)
+  gasUrl: (localStorage.getItem('bey_gas_url') || '').endsWith('/exec')
+    ? localStorage.getItem('bey_gas_url')
+    : DEFAULT_APPS_SCRIPT_URL,
   shopName: localStorage.getItem('bey_shop_name') || DEFAULT_SHOP_NAME,
 };
 
@@ -1513,9 +1515,12 @@ async function handleOrderSubmit(e) {
     let uploadedWhere = '';
 
     if (gasUrl) {
-      // Use text/plain to avoid CORS preflight failures on Google Apps Script Web Apps
+      // Use text/plain + credentials: 'omit' to avoid CORS preflight & multi-Google-account redirect blocks on GAS Web Apps!
       const resp = await fetch(gasUrl, {
         method: 'POST',
+        mode: 'cors',
+        credentials: 'omit',
+        redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload),
       });
