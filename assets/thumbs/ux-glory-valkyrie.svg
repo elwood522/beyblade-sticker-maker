@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 1140">
+  <defs>
+    <clipPath id="clip-ux-glory-valkyrie"><path d="M450.9 2.4 L502.1 0 L555 3.1 L605.9 11.4 L656.2 25.1 L705.9 44.4 L751.7 68.1 L795.3 96.6 L835.2 129.1 L883 178.7 L923.4 234.3 L914.1 251.5 L913.5 270.8 L933.3 308.9 L948.7 355.1 L958 398 L964.5 460.8 L986.2 490 L1000 497.1 L992.3 587.8 L968.2 675.7 L950 718.3 L928.6 757.9 L903 796.4 L874.3 831.8 L841.5 865.6 L807 895 L730.8 944 L689.1 963.3 L646.1 978.6 L557.8 997.1 L531 999.5 L523.7 980 L510.3 965.2 L468.7 959.2 L430.7 958.5 L387.9 949.3 L310.2 913.7 L257.6 918.5 L240 927.8 L187 890.7 L149 857 L115.6 820.7 L85.8 781.2 L60.5 739.7 L39.6 696.6 L22.4 649.8 L10 602.2 L2.2 552.8 L0 477.5 L9.1 402.5 L29.1 330.6 L59.5 262.7 L78.2 266.1 L101.7 253.6 L169.6 174.2 L248 108.1 L265.7 75.6 L268.9 56.4 L312.6 36.3 L358 20.5 L404.8 9.1 Z" fill-rule="evenodd" transform="translate(70.0,70.3)"/></clipPath>
+    <radialGradient id="bg-ux-glory-valkyrie" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#2563eb" stop-opacity="0.95"/>
+      <stop offset="68%" stop-color="#151822"/>
+      <stop offset="100%" stop-color="#090b10"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#clip-ux-glory-valkyrie)">
+    <rect width="1140" height="1140" fill="url(#bg-ux-glory-valkyrie)"/>
+    <circle cx="570" cy="570" r="440" fill="none" stroke="#2563eb" stroke-width="26" stroke-opacity="0.65"/>
+    <circle cx="570" cy="570" r="360" fill="#0d111a" fill-opacity="0.72" stroke="#ffffff" stroke-opacity="0.2" stroke-width="8"/>
+    <text x="570" y="530" text-anchor="middle" fill="#ffffff" font-family="system-ui,Segoe UI,sans-serif" font-size="115" font-weight="900">UX-20</text>
+    <text x="570" y="655" text-anchor="middle" fill="#f8fafc" font-family="system-ui,Segoe UI,sans-serif" font-size="95" font-weight="800">榮耀戰神 /</text>
+    <text x="570" y="745" text-anchor="middle" fill="#cbd5e1" font-family="system-ui,Segoe UI,sans-serif" font-size="54" font-weight="700">Glory Valkyrie</text>
+  </g>
+  <path d="M450.9 2.4 L502.1 0 L555 3.1 L605.9 11.4 L656.2 25.1 L705.9 44.4 L751.7 68.1 L795.3 96.6 L835.2 129.1 L883 178.7 L923.4 234.3 L914.1 251.5 L913.5 270.8 L933.3 308.9 L948.7 355.1 L958 398 L964.5 460.8 L986.2 490 L1000 497.1 L992.3 587.8 L968.2 675.7 L950 718.3 L928.6 757.9 L903 796.4 L874.3 831.8 L841.5 865.6 L807 895 L730.8 944 L689.1 963.3 L646.1 978.6 L557.8 997.1 L531 999.5 L523.7 980 L510.3 965.2 L468.7 959.2 L430.7 958.5 L387.9 949.3 L310.2 913.7 L257.6 918.5 L240 927.8 L187 890.7 L149 857 L115.6 820.7 L85.8 781.2 L60.5 739.7 L39.6 696.6 L22.4 649.8 L10 602.2 L2.2 552.8 L0 477.5 L9.1 402.5 L29.1 330.6 L59.5 262.7 L78.2 266.1 L101.7 253.6 L169.6 174.2 L248 108.1 L265.7 75.6 L268.9 56.4 L312.6 36.3 L358 20.5 L404.8 9.1 Z" fill="none" stroke="#2563eb" stroke-width="18" fill-rule="evenodd" transform="translate(70.0,70.3)"/>
+</svg>

@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#070b14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Beyblade X 陀螺貼紙剪裁器 · 600 DPI 實寸客製</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ig-webview-banner" id="igWebviewBanner" hidden>
+    💡 你正使用 IG 內建瀏覽器，如遇到無法下載圖片，請按右上角「⋯」選擇<strong>「在 Safari / 外部瀏覽器開啟」</strong>即可正常下載與提交！
+  </div>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">X</span>
+        <div>
+          <h1 class="brand-title">BEYBLADE X 陀螺貼紙剪裁器</h1>
+          <p class="brand-sub">600 DPI 實寸去背 PNG · Silhouette Studio 直接切割</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="openAddTemplateBtn">
+          <span aria-hidden="true">＋</span> 新增陀螺模板
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="openSettingsBtn" title="店主收單設定">
+          <span aria-hidden="true">⚙</span> 店主設定
+        </button>
+        <button type="button" class="btn btn-primary btn-sm cart-jump-btn" id="jumpToCartBtn">
+          <span>貼紙籃</span>
+          <span class="badge-count" id="headerCartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 置頂快捷選項列：貼膜選擇 + BEYBLADE X 外圈覆蓋 + 紋章背景色 -->
+  <section class="sticky-quickbar" aria-label="置頂快捷設計選項">
+    <div class="quickbar-inner">
+      <!-- 1. 貼膜必選 -->
+      <div class="qb-group qb-film">
+        <div class="qb-label">
+          <span class="step-pill">必選</span> 貼膜種類
+        </div>
+        <div class="segmented" role="radiogroup" aria-label="選擇貼膜種類" id="filmSelector">
+          <button type="button" class="seg-btn active" data-film="normal" aria-checked="true" role="radio">
+            普通款
+          </button>
+          <button type="button" class="seg-btn seg-holo" data-film="laser" aria-checked="false" role="radio">
+            ✨ 雷射玻璃膜
+          </button>
+        </div>
+        <label class="mini-check" id="holoPreviewWrap" hidden>
+          <input type="checkbox" id="holoPreviewToggle" checked>
+          <span>預覽閃光</span>
+        </label>
+      </div>
+
+      <div class="qb-divider" aria-hidden="true"></div>
+
+      <!-- 2. BEYBLADE X Iconic 外圈覆蓋（依標準圖分兩層改色 + 圖片上下圖層切換） -->
+      <div class="qb-group qb-frame">
+        <label class="switch-label">
+          <input type="checkbox" id="bxFrameToggle">
+          <span class="switch-ui" aria-hidden="true"></span>
+          <span class="qb-label-text">BEYBLADE X 經典外圈</span>
+        </label>
+        <div class="qb-subcontrols" id="bxFrameControls" hidden>
+          <label class="color-chip-input" title="淺藍色區域（外框主色）">
+            <span>外框色(淺藍位)</span>
+            <input type="color" id="bxFrameColor" value="#469adc">
+          </label>
+          <div class="swatch-row" id="bxFrameSwatches" aria-label="外框常用顏色"></div>
+
+          <div class="segmented segmented-xs" role="radiogroup" aria-label="圖片與外框覆蓋順序" id="frameOrderSelector">
+            <button type="button" class="seg-btn active" data-frame-order="above" aria-checked="true" role="radio" title="淺藍與黑色外框蓋在客人圖片邊緣上">外框蓋住邊緣</button>
+            <button type="button" class="seg-btn" data-frame-order="below" aria-checked="false" role="radio" title="客人圖片覆蓋在外框之上（立體突破邊框效果）">圖片蓋在框上</button>
+          </div>
+
+          <div class="segmented segmented-xs" role="radiogroup" aria-label="外圈旋轉方向" id="frameRotateSelector">
+            <button type="button" class="seg-btn active" data-frame-rot="0" aria-checked="true" role="radio">標準 0°</button>
+            <button type="button" class="seg-btn" data-frame-rot="90" aria-checked="false" role="radio">90°</button>
+            <button type="button" class="seg-btn" data-frame-rot="180" aria-checked="false" role="radio">180°</button>
+            <button type="button" class="seg-btn" data-frame-rot="270" aria-checked="false" role="radio">270°</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="qb-divider" aria-hidden="true"></div>
+
+      <!-- 3. 內圈／紋章背景顏色（對應深藍色區域） -->
+      <div class="qb-group qb-bg">
+        <div class="qb-label" id="bgModeLabel">內圈底色(深藍位)</div>
+        <div class="segmented segmented-xs" role="radiogroup" aria-label="紋章背景模式" id="bgModeSelector">
+          <button type="button" class="seg-btn active" data-bg="transparent" aria-checked="true" role="radio">透明</button>
+          <button type="button" class="seg-btn" data-bg="solid" aria-checked="false" role="radio">純色</button>
+          <button type="button" class="seg-btn" data-bg="gradient" aria-checked="false" role="radio">漸層</button>
+        </div>
+        <div class="qb-subcontrols" id="bgColorControls" hidden>
+          <input type="color" id="bgColor1" value="#204a87" aria-label="內圈底色主色">
+          <input type="color" id="bgColor2" value="#0f172a" aria-label="漸層第二色" hidden>
+          <div class="swatch-row" id="bgSwatches" aria-label="常用內圈底色"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="app-main">
+    <!-- 左側：BX / UX / CX 陀螺選擇面板 -->
+    <aside class="panel selector-panel" aria-label="陀螺系列與紋章選擇">
+      <div class="series-tabs" role="tablist" aria-label="陀螺系列">
+        <button type="button" class="series-tab" role="tab" data-series="BX" aria-selected="false">
+          <span class="tab-code">BX</span>
+          <span class="tab-dim">寬 0.64"</span>
+        </button>
+        <button type="button" class="series-tab active" role="tab" data-series="UX" aria-selected="true">
+          <span class="tab-code">UX</span>
+          <span class="tab-dim">寬 0.67"</span>
+        </button>
+        <button type="button" class="series-tab" role="tab" data-series="CX" aria-selected="false">
+          <span class="tab-code">CX</span>
+          <span class="tab-dim">寬 0.64"</span>
+        </button>
+      </div>
+
+      <div class="search-wrap">
+        <input type="search" id="templateSearch" class="search-input" placeholder="搜尋陀螺（如：銀狼、Wizard、UX-15、暴龍...）" aria-label="搜尋陀螺">
+        <span class="search-count" id="templateCountLabel">0 款</span>
+      </div>
+
+      <div class="template-grid" id="templateGrid" role="listbox" aria-label="陀螺紋章列表"></div>
+    </aside>
+
+    <!-- 右側：互動剪裁工作台 + 貼紙籃 -->
+    <div class="workspace-col">
+      <section class="panel editor-panel" aria-label="圖片剪裁工作區">
+        <div class="editor-head">
+          <div class="selected-meta">
+            <span class="series-pill" id="activeSeriesBadge">UX</span>
+            <div>
+              <h2 class="selected-name" id="activeBeyName">請選擇陀螺</h2>
+              <p class="selected-specs" id="activeBeySpecs">寬度 0.67" · 600 DPI</p>
+            </div>
+          </div>
+          <div class="editor-head-right">
+            <button type="button" class="btn btn-surface btn-sm pattern-invert-btn" id="invertPatternBtn" aria-pressed="false" title="將陀螺紋章剪裁形狀上下倒轉 180°，再自由放上自訂圖片">
+              <span aria-hidden="true">🔄</span> 倒轉陀螺形狀 (180°)
+            </button>
+            <div class="film-indicator" id="activeFilmBadge">貼膜：普通款</div>
+          </div>
+        </div>
+
+        <div class="editor-body">
+          <!-- 互動預覽畫布 -->
+          <div class="stage-wrap">
+            <div class="canvas-stage" id="canvasStage">
+              <canvas id="editorCanvas" width="600" height="600" aria-label="貼紙剪裁預覽畫布"></canvas>
+              <div class="drop-overlay" id="dropOverlay">
+                <div class="drop-card">
+                  <div class="drop-icon" aria-hidden="true">🖼️</div>
+                  <p class="drop-title">點此上傳圖片，或直接拖放／貼上 (Ctrl+V)</p>
+                  <p class="drop-hint">支援 PNG（去背效果最佳）、JPG、WebP</p>
+                </div>
+              </div>
+              <div class="holo-preview-tag" id="holoPreviewTag" hidden>✨ 雷射玻璃膜預覽（匯出原圖不含反光）</div>
+            </div>
+            <p class="stage-tip">拖拉調整位置 · 滾輪／雙指縮放 · 虛線即為 Silhouette 切割邊線</p>
+          </div>
+
+          <!-- 控制面板 -->
+          <div class="controls-col">
+            <div class="upload-row">
+              <input type="file" id="imageFileInput" accept="image/*" hidden>
+              <button type="button" class="btn btn-accent btn-full" id="uploadImageBtn">
+                <span aria-hidden="true">📤</span> 選擇／更換貼紙圖片
+              </button>
+            </div>
+
+            <div class="control-card">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="zoomSlider">縮放比例</label>
+                  <span class="mono" id="zoomValue">100%</span>
+                </div>
+                <input type="range" id="zoomSlider" min="15" max="350" value="100" step="1">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label for="rotateSlider">旋轉角度</label>
+                  <span class="mono" id="rotateValue">0°</span>
+                </div>
+                <input type="range" id="rotateSlider" min="-180" max="180" value="0" step="1">
+              </div>
+
+              <div class="quick-btn-grid">
+                <button type="button" class="btn btn-surface btn-xs" id="flipHBtn">⇄ 左右翻轉</button>
+                <button type="button" class="btn btn-surface btn-xs" id="flipVBtn">⇅ 上下翻轉</button>
+                <button type="button" class="btn btn-surface btn-xs" id="fitFillBtn">⊡ 填滿置中</button>
+                <button type="button" class="btn btn-surface btn-xs" id="resetTransformBtn">↺ 重設</button>
+              </div>
+            </div>
+
+            <!-- 實寸微調卡片 -->
+            <div class="control-card dim-card">
+              <div class="dim-head">
+                <span>實物切割寬度（依紋章闊度）</span>
+                <button type="button" class="link-btn" id="resetWidthBtn">回復預設</button>
+              </div>
+              <div class="dim-input-row">
+                <label class="inch-box">
+                  <span>寬 W</span>
+                  <input type="number" id="widthInchInput" min="0.40" max="1.20" step="0.01" value="0.67">
+                  <span>inch</span>
+                </label>
+                <div class="dim-computed mono" id="computedSizeInfo">高 H: 0.66" (402×397 px)</div>
+              </div>
+            </div>
+
+            <!-- 張數與主要輸出按鈕 -->
+            <div class="action-card">
+              <div class="qty-row">
+                <span class="qty-label">製作張數</span>
+                <div class="qty-stepper">
+                  <button type="button" class="qty-btn" id="qtyMinusBtn" aria-label="減少張數">−</button>
+                  <input type="number" id="qtyInput" min="1" max="20" value="1" aria-label="製作張數">
+                  <button type="button" class="qty-btn" id="qtyPlusBtn" aria-label="增加張數">＋</button>
+                </div>
+              </div>
+
+              <button type="button" class="btn btn-primary btn-full btn-lg" id="addToCartBtn">
+                ＋ 加入貼紙籃（準備提交給店主）
+              </button>
+              <button type="button" class="btn btn-surface btn-full" id="downloadSingleBtn">
+                ⬇ 直接儲存這張 600 DPI 實寸 PNG
+              </button>
+              <p class="save-note">提醒：自己儲存嘅 PNG 適合電腦直接切割；如要傳給店主印製，請加入貼紙籃一鍵無損提交（避免 IG 壓縮重置大細）。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 貼紙籃與一鍵提交區 -->
+      <section class="panel cart-panel" id="cartSection" aria-label="貼紙籃與訂單提交">
+        <div class="cart-head">
+          <div>
+            <h2 class="cart-title">貼紙籃 <span class="badge-count" id="cartTitleCount">0</span></h2>
+            <p class="cart-summary" id="cartSummaryText">尚未加入貼紙，可在上方設計後按「加入貼紙籃」</p>
+          </div>
+          <div class="cart-head-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="clearCartBtn" hidden>清空</button>
+            <button type="button" class="btn btn-surface btn-sm" id="downloadZipBtn" disabled>📦 打包下載 ZIP</button>
+            <button type="button" class="btn btn-primary btn-sm" id="openSubmitOrderBtn" disabled>🚀 提交給店主（Google Drive）</button>
+          </div>
+        </div>
+
+        <div class="cart-list" id="cartList">
+          <div class="cart-empty">
+            <p>你可以一次製作多張不同陀螺、不同貼膜（普通款／雷射玻璃膜）的貼紙，全部加入這裡後一次過無損提交給店主！</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Dialog 1: 一鍵提交給店主（Google Drive 自動收單） -->
+  <dialog id="submitOrderDialog" closedby="any" aria-labelledby="submitDialogTitle">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <h1 id="submitDialogTitle">提交貼紙訂單給店主</h1>
+        <button type="button" class="icon-close-btn" data-close-dialog aria-label="關閉">✕</button>
+      </div>
+
+      <form id="submitOrderForm" novalidate>
+        <div class="dialog-body" id="submitFormStep">
+          <div class="order-breakdown" id="dialogOrderBreakdown"></div>
+
+          <div class="field">
+            <label for="customerNameInput">你的 IG 名稱／聯絡名稱 <span class="req">*</span></label>
+            <span id="customerNameHint" class="field-hint">請填寫你聯絡店主的 IG 帳號（例如 @your_ig_name），方便店主核對訂單</span>
+            <input
+              type="text"
+              id="customerNameInput"
+              name="customerName"
+              required
+              minlength="2"
+              maxlength="60"
+              placeholder="例如：@beyblade_fan"
+              autocomplete="username"
+              aria-describedby="customerNameHint"
+              data-error="customerNameError"
+              autofocus
+            >
+            <div id="customerNameError" class="error-msg">
+              <span role="img" aria-label="錯誤">❌</span> 請輸入你的 IG 名稱或聯絡名稱（至少 2 個字）。
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="orderNoteInput">備註（可選）</label>
+            <span id="orderNoteHint" class="field-hint">如有特別交代（如急單、交收方式等）可寫在這裡</span>
+            <textarea id="orderNoteInput" name="orderNote" rows="2" maxlength="300" placeholder="可留空..." aria-describedby="orderNoteHint"></textarea>
+          </div>
+
+          <div class="submit-status-box" id="submitStatusBox" hidden></div>
+        </div>
+
+        <!-- 提交成功確認畫面 -->
+        <div class="dialog-body" id="submitSuccessStep" hidden>
+          <div class="success-banner">
+            <div class="success-icon" aria-hidden="true">✅</div>
+            <h2>已成功無損傳送給店主！</h2>
+            <p class="success-order-id">訂單編號：<strong id="confirmedOrderId" class="mono"></strong></p>
+            <p class="success-tip">全部 600 DPI 透明原圖已按「普通款／雷射玻璃膜」自動存入店主 Google Drive。請將以下訂單摘要複製傳到 <strong>IG DM</strong> 確認報價！</p>
+          </div>
+
+          <pre class="ig-copy-preview" id="igCopyText"></pre>
+
+          <div class="success-actions">
+            <button type="button" class="btn btn-primary btn-full" id="copyIgMsgBtn">📋 一鍵複製 IG DM 確認訊息</button>
+            <button type="button" class="btn btn-surface btn-full" id="downloadOrderCardBtn">🖼️ 下載訂單預覽卡（可直接貼去 IG DM）</button>
+            <button type="button" class="btn btn-ghost btn-full" id="downloadSuccessZipBtn">📦 自己亦備份一份 ZIP</button>
+          </div>
+        </div>
+
+        <div class="dialog-footer" id="submitDialogFooter">
+          <button type="button" class="btn btn-ghost" data-close-dialog>取消</button>
+          <button type="submit" class="btn btn-primary" id="confirmSubmitBtn">🚀 確認無損提交</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Dialog 2: 新增陀螺模板（自動去雜點＋外圓優化轉 SVG） -->
+  <dialog id="addTemplateDialog" closedby="any" aria-labelledby="addTplTitle">
+    <div class="dialog-shell dialog-wide">
+      <div class="dialog-header">
+        <h1 id="addTplTitle">新增陀螺貼紙模板（自動形狀優化）</h1>
+        <button type="button" class="icon-close-btn" data-close-dialog aria-label="關閉">✕</button>
+      </div>
+
+      <form id="addTemplateForm" novalidate>
+        <div class="dialog-body add-tpl-grid">
+          <div class="tpl-upload-col">
+            <input type="file" id="newTplFileInput" accept="image/png,image/webp" hidden>
+            <button type="button" class="btn btn-accent btn-full" id="pickNewTplBtn">📤 上傳新陀螺去背 PNG</button>
+            <p class="field-hint">上傳任何去背紋章 PNG，系統會自動去除邊緣雜點、置中裁剪、校正外圓並轉換為平滑向量遮罩。</p>
+
+            <div class="tpl-preview-compare">
+              <div class="tpl-preview-box">
+                <span>原圖預覽</span>
+                <canvas id="newTplOrigCanvas" width="180" height="180"></canvas>
+              </div>
+              <div class="tpl-preview-box">
+                <span>優化後向量遮罩</span>
+                <canvas id="newTplMaskCanvas" width="180" height="180"></canvas>
+              </div>
+            </div>
+            <label class="mini-check">
+              <input type="checkbox" id="newTplSnapCircle" checked>
+              <span>自動修正外圍圓弧為標準正圓</span>
+            </label>
+            <label class="mini-check">
+              <input type="checkbox" id="newTplKeepHole">
+              <span>保留中央鏤空孔（如 Emperor 類）</span>
+            </label>
+          </div>
+
+          <div class="tpl-meta-col">
+            <div class="field">
+              <label for="newTplSeries">所屬系列（決定預設實寸寬度）</label>
+              <select id="newTplSeries">
+                <option value="UX">UX 系列（預設寬 0.67 inch）</option>
+                <option value="BX">BX 系列（預設寬 0.64 inch）</option>
+                <option value="CX">CX 系列（預設寬 0.64 inch）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="newTplNameZh">陀螺中文名稱 <span class="req">*</span></label>
+              <input type="text" id="newTplNameZh" required placeholder="例如：蒼龍破壞者" data-error="newTplNameZhError">
+              <div id="newTplNameZhError" class="error-msg"><span role="img" aria-label="錯誤">❌</span> 請輸入陀螺名稱。</div>
+            </div>
+            <div class="field">
+              <label for="newTplNameEn">英文名稱（可選）</label>
+              <input type="text" id="newTplNameEn" placeholder="例如：Dran Buster">
+            </div>
+            <div class="field-row-2">
+              <div class="field">
+                <label for="newTplCode">編號</label>
+                <input type="text" id="newTplCode" placeholder="例如：UX-01">
+              </div>
+              <div class="field">
+                <label for="newTplSpin">迴旋方向</label>
+                <select id="newTplSpin">
+                  <option value="right">右迴旋</option>
+                  <option value="left">左迴旋</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="newTplAccent">代表強調色</label>
+              <input type="color" id="newTplAccent" value="#38bdf8">
+            </div>
+          </div>
+        </div>
+
+        <div class="dialog-footer">
+          <button type="button" class="btn btn-surface btn-sm" id="exportCatalogBtn">⬇ 匯出最新模板清單 (catalog.json)</button>
+          <div class="spacer"></div>
+          <button type="button" class="btn btn-ghost" data-close-dialog>取消</button>
+          <button type="submit" class="btn btn-primary" id="saveNewTplBtn" disabled>儲存並加入列表</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Dialog 3: 店主 Google Drive 收單設定 -->
+  <dialog id="settingsDialog" closedby="any" aria-labelledby="settingsTitle">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <h1 id="settingsTitle">店主 Google Drive 收單設定</h1>
+        <button type="button" class="icon-close-btn" data-close-dialog aria-label="關閉">✕</button>
+      </div>
+      <form id="settingsForm" novalidate>
+        <div class="dialog-body">
+          <p class="field-hint">
+            將你部署好嘅 <strong>Google Apps Script 網頁應用程式網址</strong> 貼到下方（亦可以直接寫入 <code>app.js</code> 頂部的 <code>DEFAULT_APPS_SCRIPT_URL</code> 供所有客人自動使用）。詳細 5 分鐘教學請見資料夾內的 <code>google-apps-script/SETUP_GOOGLE_DRIVE.md</code>。
+          </p>
+          <div class="field">
+            <label for="gasUrlInput">Google Apps Script Web App URL</label>
+            <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+          </div>
+          <div class="field">
+            <label for="shopNameInput">店舖名稱（顯示於 IG 訂單確認訊息）</label>
+            <input type="text" id="shopNameInput" placeholder="Beyblade X 客製貼紙專門店">
+          </div>
+          <div class="settings-status" id="settingsStatusText"></div>
+        </div>
+        <div class="dialog-footer">
+          <button type="button" class="btn btn-ghost" data-close-dialog>關閉</button>
+          <button type="submit" class="btn btn-primary">儲存設定</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="templates/catalog-data.js"></script>
+  <script src="assets/frame/frame-layers.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

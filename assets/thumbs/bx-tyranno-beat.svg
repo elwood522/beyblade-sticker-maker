@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 1140">
+  <defs>
+    <clipPath id="clip-bx-tyranno-beat"><path d="M404.9 3.1 L422.5 0 L431.9 19 L456.9 41.3 L484.1 52.9 L509.3 56.4 L530.8 54.4 L557 44.8 L585.5 20.6 L595 3 L603.4 4.7 L651.8 17.4 L697.6 34.5 L742 56.2 L784.6 82.6 L823.8 112.6 L859.5 146 L893 184.2 L921.5 224.3 L946.5 267.9 L967 314 L982.5 360.8 L993.4 409.3 L999.8 464.2 L1000 520.1 L994 576 L982.1 629.3 L971.4 663 L947.6 663.1 L909.3 674.4 L883.2 690 L868.9 709 L860.8 733.6 L860.4 769.5 L868.6 805.4 L878.7 821.8 L814.1 884.1 L741.1 933 L659.9 968.6 L573.5 989.4 L526.1 994.1 L475.8 994.2 L427.5 989.5 L381.5 980.5 L334 966.4 L289.9 948.4 L245.9 925.3 L205.7 898.9 L157.5 859 L114.4 813 L130.1 788.3 L138.8 752.8 L133.8 719.5 L124 698.6 L104.1 676.9 L84.3 663.4 L54.4 650.9 L23.7 647.1 L6.9 578.1 L1 528.3 L0 481.1 L3.5 434 L11.5 386.7 L24 340.7 L41.4 294.5 L63.7 249.7 L89.2 208.9 L117.9 171.4 L151.4 135.6 L188.4 103 L227.6 74.7 L268.4 50.9 L312.4 30.5 L357.3 14.8 Z" fill-rule="evenodd" transform="translate(70.0,72.9)"/></clipPath>
+    <radialGradient id="bg-bx-tyranno-beat" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#dc2626" stop-opacity="0.95"/>
+      <stop offset="68%" stop-color="#151822"/>
+      <stop offset="100%" stop-color="#090b10"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#clip-bx-tyranno-beat)">
+    <rect width="1140" height="1140" fill="url(#bg-bx-tyranno-beat)"/>
+    <circle cx="570" cy="570" r="440" fill="none" stroke="#dc2626" stroke-width="26" stroke-opacity="0.65"/>
+    <circle cx="570" cy="570" r="360" fill="#0d111a" fill-opacity="0.72" stroke="#ffffff" stroke-opacity="0.2" stroke-width="8"/>
+    <text x="570" y="530" text-anchor="middle" fill="#ffffff" font-family="system-ui,Segoe UI,sans-serif" font-size="115" font-weight="900">BX-31</text>
+    <text x="570" y="655" text-anchor="middle" fill="#f8fafc" font-family="system-ui,Segoe UI,sans-serif" font-size="95" font-weight="800">暴龍重擊</text>
+    <text x="570" y="745" text-anchor="middle" fill="#cbd5e1" font-family="system-ui,Segoe UI,sans-serif" font-size="54" font-weight="700">Tyranno Beat</text>
+  </g>
+  <path d="M404.9 3.1 L422.5 0 L431.9 19 L456.9 41.3 L484.1 52.9 L509.3 56.4 L530.8 54.4 L557 44.8 L585.5 20.6 L595 3 L603.4 4.7 L651.8 17.4 L697.6 34.5 L742 56.2 L784.6 82.6 L823.8 112.6 L859.5 146 L893 184.2 L921.5 224.3 L946.5 267.9 L967 314 L982.5 360.8 L993.4 409.3 L999.8 464.2 L1000 520.1 L994 576 L982.1 629.3 L971.4 663 L947.6 663.1 L909.3 674.4 L883.2 690 L868.9 709 L860.8 733.6 L860.4 769.5 L868.6 805.4 L878.7 821.8 L814.1 884.1 L741.1 933 L659.9 968.6 L573.5 989.4 L526.1 994.1 L475.8 994.2 L427.5 989.5 L381.5 980.5 L334 966.4 L289.9 948.4 L245.9 925.3 L205.7 898.9 L157.5 859 L114.4 813 L130.1 788.3 L138.8 752.8 L133.8 719.5 L124 698.6 L104.1 676.9 L84.3 663.4 L54.4 650.9 L23.7 647.1 L6.9 578.1 L1 528.3 L0 481.1 L3.5 434 L11.5 386.7 L24 340.7 L41.4 294.5 L63.7 249.7 L89.2 208.9 L117.9 171.4 L151.4 135.6 L188.4 103 L227.6 74.7 L268.4 50.9 L312.4 30.5 L357.3 14.8 Z" fill="none" stroke="#dc2626" stroke-width="18" fill-rule="evenodd" transform="translate(70.0,72.9)"/>
+</svg>

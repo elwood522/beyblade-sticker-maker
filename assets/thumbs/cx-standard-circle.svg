@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 1140">
+  <defs>
+    <clipPath id="clip-cx-standard-circle"><path d="M500 0 A500 500 0 1 0 500 1000 A500 500 0 1 0 500 0 Z" fill-rule="evenodd" transform="translate(70.0,70.0)"/></clipPath>
+    <radialGradient id="bg-cx-standard-circle" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95"/>
+      <stop offset="68%" stop-color="#151822"/>
+      <stop offset="100%" stop-color="#090b10"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#clip-cx-standard-circle)">
+    <rect width="1140" height="1140" fill="url(#bg-cx-standard-circle)"/>
+    <circle cx="570" cy="570" r="440" fill="none" stroke="#38bdf8" stroke-width="26" stroke-opacity="0.65"/>
+    <circle cx="570" cy="570" r="360" fill="#0d111a" fill-opacity="0.72" stroke="#ffffff" stroke-opacity="0.2" stroke-width="8"/>
+    <text x="570" y="530" text-anchor="middle" fill="#ffffff" font-family="system-ui,Segoe UI,sans-serif" font-size="115" font-weight="900">CX</text>
+    <text x="570" y="655" text-anchor="middle" fill="#f8fafc" font-family="system-ui,Segoe UI,sans-serif" font-size="95" font-weight="800">CX 標準正</text>
+    <text x="570" y="745" text-anchor="middle" fill="#cbd5e1" font-family="system-ui,Segoe UI,sans-serif" font-size="54" font-weight="700">CX Standard Circle</text>
+  </g>
+  <path d="M500 0 A500 500 0 1 0 500 1000 A500 500 0 1 0 500 0 Z" fill="none" stroke="#38bdf8" stroke-width="18" fill-rule="evenodd" transform="translate(70.0,70.0)"/>
+</svg>
