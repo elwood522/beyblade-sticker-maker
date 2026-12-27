@@ -4,7 +4,7 @@
 // 店主設定：部署好 Google Apps Script 後，將網址貼在此處，所有客人即可直接自動上傳到你的 Google Drive
 // （亦可在網頁右上角「店主設定」即時測試設定）
 // ============================================================================
-const DEFAULT_APPS_SCRIPT_URL = '';
+const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyeFPiPGoW_oPLvgPqrOgBE3DFWmmVCeX9x10eEg20_hPdPuGiciyvm9wCcCHg-hcLhDg/exec';
 const DEFAULT_SHOP_NAME = 'Beyblade X 客製貼紙專門店';
 const EXPORT_DPI = 600;
 const PPM_600_DPI = Math.round(EXPORT_DPI / 0.0254); // 23622 px/m -> exact inches in Silhouette Studio
