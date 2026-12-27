@@ -1991,6 +1991,17 @@ async function init() {
     igBanner.hidden = false;
   }
 
+  // Customer-only mode on public URL: hide owner tools unless ?admin=1 or localhost/file://
+  const params = new URLSearchParams(location.search);
+  const isOwnerMode =
+    params.get('admin') === '1' ||
+    location.protocol === 'file:' ||
+    location.hostname === 'localhost' ||
+    location.hostname === '127.0.0.1';
+  document.querySelectorAll('.admin-only').forEach((node) => {
+    node.hidden = !isOwnerMode;
+  });
+
   setupModernDialogsAndForms();
   initSwatches();
   setupCanvasInteractions();
