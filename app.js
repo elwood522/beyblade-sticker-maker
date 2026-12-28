@@ -1530,7 +1530,7 @@ async function handleOrderSubmit(e) {
       if (!resp.ok || (json && json.ok === false)) {
         throw new Error(json?.error || `雲端伺服器回應錯誤 (${resp.status})`);
       }
-      uploadedWhere = 'Google Drive';
+      uploadedWhere = '店主系統';
     } else if (location.protocol.startsWith('http') && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       // Local dev server fallback -> saves straight into local orders/ folder!
       const resp = await fetch('/api/orders', {
@@ -1554,7 +1554,7 @@ async function handleOrderSubmit(e) {
     el.submitFormStep.hidden = true;
     el.submitDialogFooter.hidden = true;
     el.submitSuccessStep.hidden = false;
-    showToast(`訂單 ${orderId} 已成功存入 ${uploadedWhere}！`, 3500);
+    showToast(`訂單 ${orderId} 已成功傳送至 ${uploadedWhere}！`, 3500);
   } catch (err) {
     el.submitStatusBox.className = 'submit-status-box error';
     el.submitStatusBox.textContent = `提交失敗：${err.message}`;
